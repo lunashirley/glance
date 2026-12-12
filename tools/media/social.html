@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Glance social preview (1280x640)</title>
+<style>
+  html, body { margin: 0; width: 1280px; height: 640px; overflow: hidden; }
+  body { background: #FAF8F4; font-family: "Segoe UI", system-ui, sans-serif; color: #16233F; position: relative; }
+  .rule { position: absolute; left: 0; right: 0; top: 0; height: 10px; background: #16233F; }
+  .rule::after { content: ""; position: absolute; left: 88px; width: 120px; top: 0; height: 10px; background: #B0893C; }
+  .copy { position: absolute; left: 88px; top: 118px; width: 470px; }
+  .mark { display: flex; align-items: center; gap: 22px; }
+  .mark svg { width: 92px; height: 92px; flex: none; }
+  h1 { font: 700 84px/1 Georgia, "Times New Roman", serif; margin: 0; letter-spacing: -.02em; }
+  p { font-size: 31px; line-height: 1.32; margin: 36px 0 0; color: #2b3550; }
+  p b { color: #4A0404; font-weight: 600; }
+  .foot { position: absolute; left: 88px; bottom: 62px; font-size: 19px; color: #6b6f7a; letter-spacing: .01em; }
+  .foot span { color: #B0893C; padding: 0 8px; }
+  .shot { position: absolute; left: 640px; top: 50px; width: 580px; height: 540px; border-radius: 14px; overflow: hidden;
+    box-shadow: 0 30px 60px rgba(22,35,63,.22), 0 0 0 1px rgba(22,35,63,.10); background: #fff; }
+  .shot img { position: absolute; left: -310px; top: -10px; width: 900px; }
+</style>
+</head>
+<body>
+<div class="rule"></div>
+<div class="copy">
+  <div class="mark">
+    <svg viewBox="0 0 128 128" aria-hidden="true">
+      <rect x="4" y="4" width="120" height="120" rx="26" fill="#16233F"/>
+      <g fill="none" stroke="#fff" stroke-width="11" stroke-linecap="square">
+        <path d="M30 50V30h20M78 30h20v20M98 78v20H78M50 98H30V78"/>
+      </g>
+      <circle cx="64" cy="64" r="17" fill="#B0893C"/>
+    </svg>
+    <h1>Glance</h1>
+  </div>
+  <p>Bring your Claude wherever you work. <b>Right-drag and ask.</b></p>
+</div>
+<div class="foot">Chrome and Edge<span>·</span>your own Claude plan<span>·</span>open source</div>
+<div class="shot"><img src="../../docs/media/fill.png" alt=""></div>
+</body>
+</html>

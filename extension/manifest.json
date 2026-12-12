@@ -1,0 +1,53 @@
+{
+  "manifest_version": 3,
+  "name": "Glance",
+  "version": "0.1.0",
+  "description": "Drag over part of a page and ask Claude about it, on your own Claude subscription.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsMqUmcRJjGzPdnGUsxnHDuIp1//DZ24Vw1JQgs3/24GAus/E6yanrnJ3sUX/lA907Ts00Openraxxhhj0VOoHrLhi/8Y7DMcvUGw8aNfoZ8qPR2fibFVPt1CFUzL06PlOetgNv4MrRPGFZb4CMGlLq+43dKM7J0vWV+ckPaJrxTZdVUl2I3zshCYgCKSJ1AtWwjgPfknJhMdXjOnKLZbGMsQVklwOuIHLZkxGMAqaMsTsXqAFZtfSSL3on/Hfj8oB7BqlnzmnmuAmv+eiW1qNSueV7C+fqQ6pXGZ66LAFomuG0wGbz/ZAYOGn/xaXLgHKVLq3ewzddMHMHoY92sPbwIDAQAB",
+  "icons": {
+    "16": "icons/glance-16.png",
+    "32": "icons/glance-32.png",
+    "48": "icons/glance-48.png",
+    "128": "icons/glance-128.png"
+  },
+  "action": {
+    "default_icon": {
+      "16": "icons/glance-16.png",
+      "32": "icons/glance-32.png"
+    },
+    "default_title": "Glance: select an area (Alt+Shift+G)"
+  },
+  "commands": {
+    "glance-arm": {
+      "suggested_key": {
+        "default": "Alt+Shift+G"
+      },
+      "description": "Select an area to ask Claude about"
+    }
+  },
+  "options_page": "welcome.html",
+  "permissions": [
+    "nativeMessaging",
+    "scripting",
+    "storage"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "scan.js",
+        "code.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

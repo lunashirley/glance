@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="330" viewBox="0 0 960 330" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8C959F"/></marker>
+<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9A7530"/></marker>
+</defs>
+<line x1="224" y1="84.0" x2="254" y2="84.0" stroke="#8C959F" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="464" y1="84.0" x2="494" y2="84.0" stroke="#8C959F" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="704" y1="84.0" x2="734" y2="84.0" stroke="#8C959F" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="600.0" y1="132" x2="600.0" y2="212" stroke="#9A7530" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#g)"/>
+<rect x="538.0" y="161.0" width="124" height="24" rx="12" fill="#FFFFFF" stroke="#9A7530" stroke-width="1"/>
+<text x="600.0" y="178.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="#9A7530">Send to session</text>
+<line x1="704" y1="264.0" x2="734" y2="264.0" stroke="#9A7530" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#g)"/>
+<rect x="20" y="40" width="200" height="88" rx="12" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1.2"/>
+<text x="120.0" y="78" text-anchor="middle" font-size="16" font-weight="600" fill="#16233F">Any web page</text>
+<text x="120.0" y="101" text-anchor="middle" font-size="13" fill="#57606A">you right-drag an area</text>
+<rect x="260" y="40" width="200" height="88" rx="12" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1.2"/>
+<text x="360.0" y="78" text-anchor="middle" font-size="16" font-weight="600" fill="#16233F">Glance extension</text>
+<text x="360.0" y="101" text-anchor="middle" font-size="13" fill="#57606A">reads it, takes screenshots</text>
+<rect x="500" y="40" width="200" height="88" rx="12" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1.2"/>
+<text x="600.0" y="78" text-anchor="middle" font-size="16" font-weight="600" fill="#16233F">Glance helper</text>
+<text x="600.0" y="101" text-anchor="middle" font-size="13" fill="#57606A">runs on your computer</text>
+<rect x="740" y="40" width="200" height="88" rx="12" fill="#16233F" stroke="#9A7530" stroke-width="1.2"/>
+<text x="840.0" y="78" text-anchor="middle" font-size="16" font-weight="600" fill="#FFFFFF">Claude</text>
+<text x="840.0" y="101" text-anchor="middle" font-size="13" fill="#C9D1E0">your own plan, no tools</text>
+<rect x="500" y="220" width="200" height="88" rx="12" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1.2"/>
+<text x="600.0" y="258" text-anchor="middle" font-size="16" font-weight="600" fill="#16233F">Project inbox</text>
+<text x="600.0" y="281" text-anchor="middle" font-size="13" fill="#57606A">your note + screenshots</text>
+<rect x="740" y="220" width="200" height="88" rx="12" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1.2"/>
+<text x="840.0" y="258" text-anchor="middle" font-size="16" font-weight="600" fill="#16233F">Claude Code session</text>
+<text x="840.0" y="281" text-anchor="middle" font-size="13" fill="#57606A">reads it, makes the change</text>
+</svg>

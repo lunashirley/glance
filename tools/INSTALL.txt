@@ -1,0 +1,31 @@
+GLANCE: INSTALL
+
+Glance lets you drag over part of a web page and ask Claude about it, on your own Claude subscription.
+
+Before you start
+- Claude Code installed and signed in with your own Claude account: https://code.claude.com/docs/en/setup
+  (open a terminal, run "claude" once and sign in).
+- Chrome or Edge with Developer mode allowed. Some company-managed browsers block it; if the switch is
+  missing in chrome://extensions, ask IT.
+- Windows: Python 3.9 or later from https://www.python.org/downloads/windows/
+  (tick "Add python.exe to PATH" in its installer).
+- Mac: nothing extra; macOS's own Python is used. The Mac installer is a beta, tested on macOS in CI.
+
+Windows
+1. Right-click the zip, choose Extract All, and open the extracted folder.
+2. Double-click "Install Glance". If Windows says it protected your PC, click More info, then Run anyway.
+   If it asks whether to run the file, click Run.
+3. In Chrome, open chrome://extensions, switch on Developer mode, click Load unpacked and paste the folder
+   path the installer put on your clipboard.
+
+Mac (beta)
+1. Double-click the zip to unpack it.
+2. Open Terminal, type "bash " (with a space), drag install.sh into the window, press Return.
+3. In Chrome, open chrome://extensions, switch on Developer mode, click Load unpacked, press Cmd+Shift+G,
+   paste the path the installer put on your clipboard, press Return, then Select.
+
+The Glance setup page opens and checks everything. You can delete the download afterwards.
+
+Update: install the new version the same way, then click the reload icon on Glance in chrome://extensions.
+Uninstall: "Uninstall Glance" (Windows) or "bash install.sh --uninstall" (Mac), then remove Glance in
+chrome://extensions.

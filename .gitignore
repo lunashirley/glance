@@ -1,0 +1,6 @@
+host/config.json
+host/glance_host.bat
+host/com.luna.glance.json
+host/glance.log
+__pycache__/
+dist/

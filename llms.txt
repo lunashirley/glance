@@ -1,0 +1,32 @@
+# Glance
+
+> Glance is a free, open-source (MIT) Chrome and Edge extension that lets you select any part of a web page and ask Claude about it. You right-drag over an area, and a chat panel opens beside it with that area as context. It explains what you see, fills in forms with Undo (it never clicks or submits), copies text and tables, and sends notes with screenshots to a Claude Code session. It runs on the user's own Claude plan through the Claude Code CLI on their computer: no API key, no Glance server.
+
+Key facts:
+
+- Selection: hold the right mouse button and drag, or click the toolbar button (or press Alt+Shift+G) and drag with the left button.
+- Context sent, only after the user selects an area and asks: the area's text, form fields and a screenshot, plus the page title, address, main headings and a smaller screenshot of the visible page.
+- The chat Claude runs with no tools (`claude -p --safe-mode --tools ""`). Page content is treated as data.
+- Form filling happens only on request, is undoable, never submits, and leaves password, file and payment card fields out of what it reads (they can still be visible in screenshots).
+- Send to session (off by default) writes a note with two screenshots into `<project>/.glance/inbox/` for a Claude Code session to read through a small MCP server.
+- Requirements: Claude Code signed in with a Claude plan, Chrome or Edge with Developer mode, Python 3.9+ on Windows. The Mac installer is in beta and runs on macOS in CI.
+- Difference from Claude in Chrome: Claude in Chrome is Anthropic's browsing agent that acts on pages; Glance only answers about the area you select and types only form fills you ask for.
+
+## Docs
+
+- [README](https://github.com/lunashirley/glance/blob/main/README.md): what it does, install, usage, privacy, FAQ, troubleshooting
+- [Install steps](https://github.com/lunashirley/glance#install-glance-in-chrome-or-edge): Windows and Mac
+- [Privacy and safety](https://github.com/lunashirley/glance#privacy-and-safety): what is sent and what Glance never does
+- [FAQ](https://github.com/lunashirley/glance#faq): API key, cost, privacy, Claude in Chrome comparison
+- [Latest release](https://github.com/lunashirley/glance/releases/latest): Glance.zip download
+
+## Design
+
+- [Session bridge](https://github.com/lunashirley/glance/blob/main/docs/design/session-bridge.md): how notes reach Claude Code sessions
+- [UX and install](https://github.com/lunashirley/glance/blob/main/docs/design/ux-and-install.md): panel and installer decisions
+
+## Optional
+
+- [Source: extension](https://github.com/lunashirley/glance/tree/main/extension): plain JavaScript, no build step
+- [Source: helper](https://github.com/lunashirley/glance/tree/main/host): Python standard library, native messaging host
+- [License](https://github.com/lunashirley/glance/blob/main/LICENSE): MIT

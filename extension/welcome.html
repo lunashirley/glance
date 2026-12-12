@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Glance setup</title>
+  <link rel="icon" href="icons/glance-32.png">
+  <link rel="stylesheet" href="welcome.css">
+</head>
+<body>
+<main>
+  <header class="masthead">
+    <div class="overline"><span>Glance &middot; setup</span><span id="version"></span></div>
+    <div class="mast-body">
+      <h1 class="wordmark"><span class="frame">Glance<i class="dot" aria-hidden="true"></i></span></h1>
+      <div>
+        <p class="tagline"><span>Point at anything on a page.</span> <span>Ask Claude about it.</span></p>
+        <p class="sub">Runs on your own Claude plan, through Claude Code on this computer. Nothing is sent until you ask.</p>
+      </div>
+    </div>
+  </header>
+
+  <section aria-labelledby="checks-h">
+    <div class="section-head">
+      <h2 id="checks-h"><span class="num">I.</span> Is it all plugged in?</h2>
+      <p class="aside">Three checks. The first two cost nothing.</p>
+    </div>
+    <ol class="checks">
+      <li id="c-helper" data-state="wait">
+        <span class="mark" aria-hidden="true"></span>
+        <div class="body">
+          <h3>The helper</h3>
+          <p class="detail">Looking for it...</p>
+          <p class="fix"></p>
+        </div>
+      </li>
+      <li id="c-claude" data-state="wait">
+        <span class="mark" aria-hidden="true"></span>
+        <div class="body">
+          <h3>Claude Code</h3>
+          <p class="detail">Looking for it...</p>
+          <p class="fix"></p>
+        </div>
+      </li>
+      <li id="c-test" data-state="idle">
+        <span class="mark" aria-hidden="true"></span>
+        <div class="body">
+          <h3>Claude itself</h3>
+          <p class="detail">Sends Claude one tiny message on Haiku. Only when you click, because it spends a sliver of your usage.</p>
+          <p class="fix"></p>
+        </div>
+        <button id="test" class="primary" type="button">Say hello</button>
+      </li>
+    </ol>
+    <p id="ready" class="ready" hidden>You're set. Open any tab and right-drag something.</p>
+    <button id="recheck" class="link" type="button">Check again</button>
+  </section>
+
+  <section aria-labelledby="session-h">
+    <div class="section-head">
+      <h2 id="session-h"><span class="num">II.</span> Send to session</h2>
+      <p class="aside">Optional, and easy to undo.</p>
+    </div>
+    <div class="switch-row">
+      <div>
+        <p class="lede" id="session-label">For apps Claude Code is building for you: point at what's off in the browser, add a line, and the note lands in that project's session, screenshots included.</p>
+        <p class="small">Switching it on adds an MCP server called <code>glance</code> and one hook to your Claude Code config, for all your projects. You see the exact change first.</p>
+      </div>
+      <button id="session-switch" class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="session-h" disabled>
+        <span class="knob"></span>
+      </button>
+    </div>
+    <div id="session-plan" class="plan" hidden>
+      <p id="plan-title">Here's exactly what changes:</p>
+      <pre id="plan-lines"></pre>
+      <div class="row">
+        <button id="apply" class="primary" type="button">Make the change</button>
+        <button id="cancel" class="link" type="button">Not now</button>
+      </div>
+    </div>
+    <p id="session-note" class="small note" aria-live="polite"></p>
+  </section>
+
+  <section aria-labelledby="use-h">
+    <div class="section-head">
+      <h2 id="use-h"><span class="num">III.</span> Three moves</h2>
+    </div>
+    <ol class="moves">
+      <li><p><b>Right-drag over anything.</b> Or click the Glance button<span id="shortcut"></span>, then drag. Alt + right-click picks one element.</p></li>
+      <li><p><b>Ask your question,</b> or tap Explain, Fill in or Summarize.</p></li>
+      <li><p><b>Fills type themselves into the page,</b> with Undo. Glance never clicks, submits or looks at passwords.</p></li>
+    </ol>
+    <p class="small">Tabs that were open before Glance arrived need one reload. Pin Glance from the puzzle-piece menu to keep it handy.</p>
+  </section>
+
+  <footer>
+    <h2>Colophon</h2>
+    <dl id="colophon"></dl>
+  </footer>
+</main>
+<script src="welcome.js"></script>
+</body>
+</html>

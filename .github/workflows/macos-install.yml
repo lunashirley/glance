@@ -1,0 +1,48 @@
+# Installs Glance on a real Mac the way a user would, checks what Chrome and Edge will find, then uninstalls.
+# Not covered here: loading the extension in Chrome and signing in to Claude Code.
+name: macOS install
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["installer/**", "install.sh", "get.sh", "host/**", "tools/mac_install_check.py", ".github/workflows/macos-install.yml"]
+
+jobs:
+  install:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Claude Code (it stays signed out)
+        run: |
+          curl -fsSL https://claude.ai/install.sh | bash
+          ~/.local/bin/claude --version
+          sw_vers
+          /usr/bin/python3 --version
+
+      - name: One-line install of the latest release
+        run: cat get.sh | bash
+
+      - name: Check the latest release install
+        run: /usr/bin/python3 tools/mac_install_check.py installed
+
+      - name: One-line uninstall
+        run: cat get.sh | bash -s -- --uninstall
+
+      - name: Check nothing is left
+        run: /usr/bin/python3 tools/mac_install_check.py removed
+
+      - name: One-line install of this commit
+        run: |
+          /usr/bin/python3 tools/package.py
+          GLANCE_ZIP="$(ls dist/Glance-*.zip)" bash get.sh
+
+      - name: Check this commit's install
+        run: /usr/bin/python3 tools/mac_install_check.py installed
+
+      - name: Uninstall with install.sh
+        run: bash install.sh --uninstall
+
+      - name: Check nothing is left after install.sh --uninstall
+        run: /usr/bin/python3 tools/mac_install_check.py removed

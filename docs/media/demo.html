@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plover · demo app for Glance screenshots</title>
+<!--
+  A made-up app with fake data, used to capture the README media (tools/media/capture.py).
+  Serve the repo with `python dev/harness_server.py` and open /docs/media/demo.html?scene=fill
+  Scenes: explain, fill, session, dark. A fake Chrome API with canned replies loads the real extension files.
+-->
+<style>
+  :root { --ink: #1f2430; --muted: #6b7280; --line: #e6e8ec; --bg: #f6f7f9; --card: #fff; --accent: #2f6f5e; --accent-soft: #e7f1ee; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font: 14px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--ink); background: var(--bg); display: grid; grid-template-columns: 190px 1fr; }
+  aside { background: #fff; border-right: 1px solid var(--line); padding: 20px 14px; display: flex; flex-direction: column; gap: 2px; }
+  .brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 16px; padding: 0 8px 18px; letter-spacing: -.01em; }
+  .brand i { width: 26px; height: 26px; border-radius: 8px; background: var(--accent); display: grid; place-items: center; color: #fff; font-style: normal; font-size: 13px; }
+  aside a { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 7px; color: #3b4252; text-decoration: none; font-size: 13.5px; }
+  aside a.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  aside a span { width: 16px; height: 16px; border-radius: 4px; border: 1.6px solid currentColor; opacity: .55; }
+  aside .who { margin-top: auto; display: flex; gap: 10px; align-items: center; padding: 10px 8px 0; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+  aside .who b { display: block; color: var(--ink); font-weight: 600; }
+  .av { width: 30px; height: 30px; border-radius: 50%; background: #d9c7a3; display: grid; place-items: center; font-weight: 700; color: #5a4520; font-size: 12px; flex: none; }
+  main { padding: 26px 34px; overflow: hidden; }
+  .crumbs { color: var(--muted); font-size: 12.5px; }
+  h1 { font-size: 22px; margin: 2px 0 18px; letter-spacing: -.01em; width: fit-content; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; }
+  .muted { color: var(--muted); }
+  .btn { font: 600 13px "Segoe UI", system-ui, sans-serif; border-radius: 8px; padding: 8px 14px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
+  .btn.main { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  /* explain */
+  .plans { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 560px; }
+  .plan.on { border: 2px solid var(--accent); }
+  .plan .tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); padding: 2px 8px; border-radius: 10px; }
+  .price { font-size: 32px; font-weight: 700; letter-spacing: -.02em; margin: 8px 0 0; }
+  .price small { font-size: 14px; font-weight: 400; color: var(--muted); }
+  .plan ul { padding-left: 18px; margin: 12px 0 0; color: #3b4252; }
+  .fine { max-width: 560px; font-size: 12px; color: var(--muted); margin: 16px 0 14px; line-height: 1.55; }
+  .total { max-width: 560px; display: flex; align-items: center; justify-content: space-between; }
+
+  /* fill */
+  .form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; max-width: 520px; }
+  .form label { display: grid; gap: 5px; font-size: 12.5px; font-weight: 600; color: #3b4252; }
+  .form .wide { grid-column: 1 / -1; }
+  .form input:not([type=checkbox]), .form select, .form textarea { font: 14px "Segoe UI", system-ui, sans-serif; padding: 8px 10px; border: 1px solid #d5d9e0; border-radius: 8px; background: #fff; color: var(--ink); width: 100%; }
+  .form textarea { min-height: 70px; resize: none; }
+  .form .check { display: flex; gap: 8px; align-items: center; font-weight: 400; }
+  .form .check input { width: 16px; height: 16px; accent-color: var(--accent); }
+  .form .foot { grid-column: 1 / -1; display: flex; gap: 8px; justify-content: flex-end; border-top: 1px solid var(--line); padding-top: 14px; }
+
+  /* session */
+  .dev { position: fixed; right: 14px; bottom: 12px; font: 11px ui-monospace, Consolas, monospace; color: #8a6d1f; background: #fff8e6; border: 1px solid #f0dfae; padding: 3px 8px; border-radius: 6px; }
+  .toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; max-width: 760px; }
+  .toolbar input, .toolbar select { font: 13px "Segoe UI", system-ui, sans-serif; padding: 7px 10px; border: 1px solid #d5d9e0; border-radius: 8px; background: #fff; }
+  .toolbar .ghost { font: 12px "Segoe UI", system-ui, sans-serif; color: #9aa1ad; background: none; border: 0; text-decoration: underline; margin-left: auto; }
+  table { border-collapse: collapse; width: 100%; max-width: 760px; background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; background: #fafbfc; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .pill { font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 10px; }
+  .paid { background: #e7f4ec; color: #1f6b3a; } .due { background: #fdf1dc; color: #8a5a00; } .late { background: #fbe7e7; color: #8f1d1d; }
+
+  /* dark */
+  body.dark { --ink: #e7e9ee; --muted: #9097a6; --line: #262b35; --bg: #0f1218; --card: #161a22; --accent: #7aa7ff; --accent-soft: #1c2535; }
+  body.dark aside { background: #12151c; }
+  body.dark aside a { color: #b8beca; }
+  body.dark .av { background: #2b3446; color: #c9d4ee; }
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; max-width: 600px; margin-bottom: 14px; }
+  .kpi b { display: block; font-size: 24px; letter-spacing: -.02em; }
+  .kpi .down { color: #f08a8a; font-size: 12.5px; } .kpi .up { color: #7fd3a1; font-size: 12.5px; }
+  .chart { max-width: 600px; }
+  .bars { display: flex; align-items: flex-end; gap: 10px; height: 170px; padding: 10px 4px 0; border-bottom: 1px solid var(--line); }
+  .bars div { flex: 1; background: linear-gradient(#7aa7ff, #4f7fe0); border-radius: 5px 5px 0 0; position: relative; }
+  .bars div.part { background: repeating-linear-gradient(135deg, #4f7fe0 0 6px, #3c64b8 6px 12px); }
+  .bars div span { position: absolute; top: -20px; left: 0; right: 0; text-align: center; font-size: 11.5px; color: var(--muted); }
+  .axis { display: flex; gap: 10px; padding: 6px 4px 0; font-size: 11.5px; color: var(--muted); }
+  .axis span { flex: 1; text-align: center; }
+  .legend { display: flex; gap: 16px; font-size: 12px; color: var(--muted); margin-top: 10px; }
+
+  /* the mouse pointer and captions, drawn for the recording (headless screenshots have no cursor) */
+  #cursor { position: fixed; inset: auto; margin: 0; padding: 0; border: 0; background: none; width: 22px; height: 26px; pointer-events: none; overflow: visible; transform: translate(-3px, -2px); }
+  #caption { position: fixed; inset: auto; margin: 0; left: 50%; bottom: 16px; transform: translateX(-50%); border: 0; padding: 9px 18px; border-radius: 22px; background: #16233F; color: #fff;
+    font: 600 15px/1.3 "Segoe UI", system-ui, sans-serif; box-shadow: 0 8px 24px rgba(22,35,63,.35); white-space: nowrap; }
+  #caption b { color: #d9b56a; font-weight: 600; }
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand"><i>P</i>Plover</div>
+  <a href="#"><span></span>Overview</a>
+  <a href="#" data-nav="session"><span></span>Invoices</a>
+  <a href="#" data-nav="fill"><span></span>Clients</a>
+  <a href="#" data-nav="dark"><span></span>Reports</a>
+  <a href="#" data-nav="explain"><span></span>Billing</a>
+  <a href="#"><span></span>Settings</a>
+  <div class="who"><div class="av">JR</div><div><b>Jo Rivera</b>Northgate Design</div></div>
+</aside>
+<main id="main"></main>
+
+<template id="explain">
+  <div class="crumbs">Settings · Billing</div>
+  <h1>Change plan</h1>
+  <div class="plans">
+    <div class="card plan">
+      <span class="tag" style="background:#eef0f3;color:#6b7280">Current</span>
+      <div class="price">€39 <small>/ month</small></div>
+      <div class="muted">Team · up to 5 seats</div>
+      <ul><li>Unlimited invoices</li><li>2 bank connections</li><li>Email support</li></ul>
+    </div>
+    <div class="card plan on" id="business">
+      <span class="tag">Recommended</span>
+      <div class="price">€95 <small>/ month, billed yearly</small></div>
+      <div class="muted">Business · 10 seats included</div>
+      <ul><li>Everything in Team</li><li>Unlimited bank connections</li><li>API access and priority support</li></ul>
+    </div>
+  </div>
+  <p class="fine" id="fine">Billed annually in advance. Your plan renews automatically on 12 December 2027 unless you cancel at least 30 days before the renewal date. Seats added during the term are charged pro rata; seat reductions take effect at the next renewal. Includes 50,000 API calls per month; additional calls are billed at €0.002 per call. Prices exclude VAT. Monthly billing is available at €119 per month.</p>
+  <div class="total"><span>Due today <b>€1,140.00</b> <span class="muted">+ VAT</span></span><button class="btn main">Confirm upgrade</button></div>
+</template>
+
+<template id="fill">
+  <div class="crumbs">Clients · New</div>
+  <h1>Add a client</h1>
+  <form class="card form" id="client" onsubmit="return false">
+    <label class="wide">Company name <input id="company" autocomplete="off"></label>
+    <label>Contact person <input id="contact" autocomplete="off"></label>
+    <label>Email <input id="email" type="email" autocomplete="off"></label>
+    <label>Country <select id="country"><option value="">Choose...</option><option value="CZ">Czechia</option><option value="DE">Germany</option><option value="NL">Netherlands</option><option value="SE">Sweden</option><option value="GB">United Kingdom</option></select></label>
+    <label>Payment terms <select id="terms"><option value="14">Net 14</option><option value="30">Net 30</option><option value="60">Net 60</option></select></label>
+    <label class="wide">Notes <textarea id="notes"></textarea></label>
+    <label class="wide check"><input type="checkbox" id="byemail"> Send invoices by email</label>
+    <div class="foot"><button class="btn" type="button">Cancel</button><button class="btn main" type="button">Save client</button></div>
+  </form>
+</template>
+
+<template id="session">
+  <div class="crumbs">Finance · Invoices</div>
+  <h1>Invoices</h1>
+  <div class="toolbar" id="tools">
+    <input placeholder="Search invoices" style="width:220px">
+    <select><option>Last 30 days</option></select>
+    <button class="ghost">Export CSV</button>
+  </div>
+  <table>
+    <tr><th>Invoice</th><th>Client</th><th>Issued</th><th>Status</th><th class="num">Amount</th></tr>
+    <tr><td>INV-2041</td><td>Brightwater Studio</td><td>3 Dec</td><td><span class="pill due">Due</span></td><td class="num">€2,480.00</td></tr>
+    <tr><td>INV-2040</td><td>Harrow &amp; Finch</td><td>1 Dec</td><td><span class="pill paid">Paid</span></td><td class="num">€860.00</td></tr>
+    <tr><td>INV-2039</td><td>Oakline Cafés</td><td>28 Nov</td><td><span class="pill late">Overdue</span></td><td class="num">€1,215.50</td></tr>
+    <tr><td>INV-2038</td><td>Kestrel Labs</td><td>24 Nov</td><td><span class="pill paid">Paid</span></td><td class="num">€4,900.00</td></tr>
+    <tr><td>INV-2037</td><td>Mosswood Books</td><td>19 Nov</td><td><span class="pill paid">Paid</span></td><td class="num">€312.40</td></tr>
+  </table>
+  <div class="dev">localhost:5173 · dev build</div>
+</template>
+
+<template id="dark">
+  <div class="crumbs">Reports</div>
+  <h1>Growth, Q4</h1>
+  <div class="kpis">
+    <div class="card kpi"><span class="muted">Signups</span><b>3,412</b><span class="up">▲ 18% vs Q3</span></div>
+    <div class="card kpi"><span class="muted">Trial to paid</span><b>4.2%</b><span class="down">▼ 0.6 pts</span></div>
+    <div class="card kpi"><span class="muted">New paying teams</span><b>143</b><span class="muted" style="font-size:12.5px">± 0 vs Q3</span></div>
+  </div>
+  <div class="card chart" id="chart">
+    <div style="display:flex;justify-content:space-between"><b>Weekly signups</b><span class="muted" style="font-size:12px">W49 through Wednesday</span></div>
+    <div class="bars">
+      <div style="height:48%"><span>221</span></div><div style="height:52%"><span>238</span></div><div style="height:50%"><span>230</span></div>
+      <div style="height:57%"><span>262</span></div><div style="height:61%"><span>281</span></div><div style="height:58%"><span>266</span></div>
+      <div style="height:92%"><span>422</span></div><div style="height:66%"><span>304</span></div><div class="part" style="height:31%"><span>143</span></div>
+    </div>
+    <div class="axis"><span>W41</span><span>W42</span><span>W43</span><span>W44</span><span>W45</span><span>W46</span><span>W47</span><span>W48</span><span>W49</span></div>
+    <div class="legend"><span>W47: paid search campaign</span><span>Striped: partial week</span></div>
+  </div>
+</template>
+
+<script>
+  const scene = new URLSearchParams(location.search).get("scene") || "fill";
+  document.getElementById("main").appendChild(document.getElementById(scene).content.cloneNode(true));
+  if (scene === "dark") document.body.classList.add("dark");
+  document.querySelector(`[data-nav="${scene}"]`)?.classList.add("on");
+  document.title = { explain: "Change plan", fill: "Add a client", session: "Invoices", dark: "Growth, Q4" }[scene] + " · Plover";
+  // Made-up React dev data, so the session scene shows component names and source lines like a real dev build.
+  const component = (name) => Object.defineProperty(function () {}, "name", { value: name });
+  const fiber = (name, line, parent = "InvoicesPage") => ({
+    _debugOwner: { type: component(name), _debugOwner: { type: component(parent) } },
+    _debugSource: { fileName: `src/invoices/${name}.tsx`, lineNumber: line, columnNumber: 7 },
+  });
+  if (scene === "session") {
+    const tag = (sel, f) => document.querySelectorAll(sel).forEach((el) => (el["__reactFiber$demo"] = f));
+    tag("#tools, #tools *", fiber("InvoiceToolbar", 42));
+    tag("table, table tr, table td", fiber("InvoiceTable", 88));
+    tag(".pill", fiber("StatusBadge", 12, "InvoiceTable"));
+  }
+</script>
+
+<script>
+  // Canned replies keyed by scene. Fill values are matched to field labels from the message Glance sends.
+  const REPLIES = {
+    explain: "**Business plan, paid yearly: €1,140 today, plus VAT.**\n\nEasy to miss:\n- It renews by itself on 12 Dec 2027. Cancel by 12 Nov or you pay for another year.\n- Adding seats costs extra right away; removing them only lowers the bill at renewal.\n- Over 50,000 API calls a month costs €0.002 each.\n- The €95 is the yearly price per month. Paying monthly is €119.",
+    dark: "**Weekly signups for Q4, next to trial-to-paid conversion.**\n\nEasy to miss:\n- Signups grew 18%, but conversion fell from 4.8% to 4.2%, so new paying teams stayed flat at 143.\n- The week 47 spike came from the paid search campaign.\n- Week 49 is only three days, so its low bar isn't a drop.",
+  };
+  const FILL = {
+    "Company name": "Brightwater Studio", "Contact person": "Mara Lindqvist", Email: "mara@brightwater.example",
+    Country: "SE", "Payment terms": "30", "Send invoices by email": true,
+  };
+  const FILL_TEXT = "Filled from your message. I left Notes empty.";
+  // Made-up sessions only: public screenshots must never show real ones.
+  const ago = (min) => Math.round(Date.now() / 1000 - min * 60);
+  const PROJECTS = [
+    { title: "Make Export CSV a real button", name: "plover-app", path: "~/code/plover-app", port: true, time: ago(4) },
+    { title: "Invoice PDF layout", name: "plover-app (pdf export)", path: "~/code/plover-app-pdf", time: ago(95) },
+    { title: "Q1 pricing page copy", name: "marketing-site", path: "~/code/marketing-site", time: ago(300) },
+    { title: "Fix flaky checkout test", name: "shop-api", path: "~/code/shop-api", time: ago(2900) },
+  ];
+
+  window.__asks = [];
+  const fakeConnect = () => {
+    const msgL = [];
+    let dead = false;
+    const emit = (m) => !dead && msgL.forEach((cb) => cb(m));
+    const stream = (text, step = 28) => {
+      const parts = text.match(/[\s\S]{1,6}/g);
+      parts.forEach((p, i) => setTimeout(() => emit({ type: "delta", text: p }), 500 + step * i));
+      setTimeout(() => emit({ type: "done", ok: true, text }), 500 + step * (parts.length + 1));
+    };
+    return {
+      onMessage: { addListener: (cb) => msgL.push(cb) },
+      onDisconnect: { addListener: () => {} },
+      disconnect: () => (dead = true),
+      postMessage: (m) => {
+        if (m.type === "warm") return setTimeout(() => emit({ type: "hello" }), 30);
+        window.__asks.push(m);
+        emit({ type: "ready", model: "claude-sonnet-5-5", auth: "none" });
+        const fields = [...m.text.matchAll(/^- (f\d+): [^"]*"([^"]+)"/gm)];
+        if (fields.length && /fill/i.test(m.text.split("My question:").pop())) {
+          const out = fields.filter(([, , label]) => label in FILL).map(([, id, label]) => ({ id, value: FILL[label] }));
+          return stream(FILL_TEXT + "\n\n```glance-fill\n" + JSON.stringify({ fields: out }) + "\n```", 14);
+        }
+        stream(REPLIES[scene] || "This is the selected area.");
+      },
+    };
+  };
+  // A real screenshot of the page, set by the capture script before each drag, so the thumbnail is honest.
+  const fakeCapture = async () => window.__shot || (() => { const c = document.createElement("canvas"); c.width = innerWidth; c.height = innerHeight; return c.toDataURL(); })();
+  const handlers = [];
+  const store = {};
+  const noop = { addListener: () => {} };
+  Object.defineProperty(window, "chrome", {
+    configurable: true,
+    value: {
+      runtime: {
+        onMessage: { addListener: (f) => handlers.push(f) },
+        onConnect: noop, onInstalled: noop,
+        getManifest: () => ({ action: { default_title: "Glance" } }),
+        openOptionsPage: () => {},
+        sendMessage: (msg) => new Promise((res) => handlers[0](msg, { tab: { windowId: 1 } }, res)),
+        connect: fakeConnect,
+        sendNativeMessage: async (host, msg) => {
+          if (msg.type === "projects") return { ok: true, projects: PROJECTS };
+          if (msg.type === "send") return new Promise((res) => setTimeout(() => res({ ok: true, path: "~/code/plover-app/.glance/inbox/note.md" }), 400));
+          return { ok: false, error: "not in the demo" };
+        },
+      },
+      action: { onClicked: noop }, commands: { onCommand: noop },
+      storage: { local: { get: async (k) => ({ [k]: store[k] }), set: async (o) => void Object.assign(store, o) }, session: { get: async () => ({}), set: async () => {} } },
+      tabs: { captureVisibleTab: fakeCapture, create: () => {} },
+      scripting: { executeScript: async ({ func, args }) => [{ result: func(...args) }] },
+    },
+  });
+  const attach = Element.prototype.attachShadow;
+  Element.prototype.attachShadow = function (init) {
+    const r = attach.call(this, init);
+    if (this.tagName === "GLANCE-ROOT") window.__glanceRoot = r;
+    return r;
+  };
+</script>
+<script src="../../extension/code.js"></script>
+<script src="../../extension/background.js"></script>
+<script src="../../extension/scan.js"></script>
+<script src="../../extension/content.js"></script>
+<script>
+  // Helpers for tools/media/capture.py.
+  window.__panel = () => window.__glanceRoot?.querySelector(".panel");
+  window.__rectOf = (sel) => { const b = (window.__glanceRoot.querySelector(sel) || document.querySelector(sel)).getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; };
+  window.__buttonRect = (text) => {
+    const b = [...window.__glanceRoot.querySelectorAll("button")].find((x) => x.textContent.trim() === text).getBoundingClientRect();
+    return { x: b.x, y: b.y, w: b.width, h: b.height };
+  };
+  const toTop = (el) => { el.popover = "manual"; document.body.appendChild(el); el.showPopover(); return el; };
+  window.__showCursor = () => {
+    const c = document.createElement("div");
+    c.id = "cursor";
+    c.innerHTML = '<svg width="22" height="26" viewBox="0 0 22 26"><path d="M2 2l0 19 5-4.6 3.4 7.6 3.3-1.5-3.3-7.4 6.8-.4z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+    toTop(c);
+    document.addEventListener("mousemove", (e) => { c.style.left = e.clientX + "px"; c.style.top = e.clientY + "px"; c.hidePopover(); c.showPopover(); }, true);
+  };
+  window.__caption = (html) => {
+    let c = document.getElementById("caption");
+    if (!html) return c?.remove();
+    if (!c) { c = document.createElement("div"); c.id = "caption"; toTop(c); }
+    c.innerHTML = html;
+    c.hidePopover(); c.showPopover();
+    document.getElementById("cursor")?.hidePopover(); document.getElementById("cursor")?.showPopover();
+  };
+</script>
+</body>
+</html>

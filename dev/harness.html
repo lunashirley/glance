@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Glance harness</title>
+<style>
+  body { font: 15px/1.5 Georgia, serif; max-width: 760px; margin: 40px auto; color: #222; }
+  table { border-collapse: collapse; margin: 12px 0; }
+  td, th { border: 1px solid #bbb; padding: 4px 10px; }
+  form { display: grid; gap: 10px; max-width: 320px; padding: 16px; border: 1px solid #ddd; border-radius: 8px; }
+  label { display: grid; gap: 2px; font-family: system-ui; font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>Glance harness</h1>
+<p>Fake Chrome APIs and canned replies, so the panel can be checked without Chrome. Right-drag over the table or the form. Served by dev/harness_server.py, Send to session reaches the real helper; add ?demo=1 for made-up sessions instead.</p>
+
+<table id="plans">
+  <tr><th>Plan</th><th>Price</th><th>Seats</th></tr>
+  <tr><td>Free</td><td>0 EUR</td><td>1</td></tr>
+  <tr><td>Pro</td><td>12 EUR</td><td>5</td></tr>
+</table>
+
+<form id="signup" onsubmit="return false">
+  <label>Full name <input id="name" type="text"></label>
+  <label>Email <input id="email" type="email"></label>
+  <label>Plan <select id="plan"><option value="free">Free</option><option value="pro">Pro</option></select></label>
+  <label><span><input id="terms" type="checkbox"> Send me news</span></label>
+  <label>Password <input type="password"></label>
+</form>
+
+<h2>Custom widgets</h2>
+<div id="widgets" style="display:grid; gap:10px; max-width:320px; padding:16px; border:1px solid #ddd; border-radius:8px; font-family:system-ui; font-size:13px">
+  <div><span id="dark-label">Dark mode</span>
+    <div role="switch" aria-checked="false" aria-labelledby="dark-label" tabindex="0" id="sw"
+      style="display:inline-block; width:36px; height:18px; background:#ccc; border-radius:9px; vertical-align:middle"
+      onclick="const on = this.getAttribute('aria-checked') !== 'true'; this.setAttribute('aria-checked', on); this.style.background = on ? '#16233F' : '#ccc'"></div>
+  </div>
+  <div role="combobox" aria-label="Country" tabindex="0" style="border:1px solid #bbb; padding:4px">Czechia &#9662;</div>
+  <glance-demo-field></glance-demo-field>
+  <button>Save settings</button>
+</div>
+<script>
+  customElements.define("glance-demo-field", class extends HTMLElement {
+    constructor() {
+      super();
+      this.attachShadow({ mode: "open" }).innerHTML = '<label>Company <input id="company"></label>';
+    }
+  });
+</script>
+
+<h2>Gmail-like editor</h2>
+<div id="editor" contenteditable="true" aria-label="Message Body" style="border:1px solid #ddd; min-height:260px; padding:12px; font-family:system-ui">
+  <div><br></div>
+  <div id="sig" style="margin-top:120px; color:#555">--<br>Ada Test<br>CMO<br>ada@example.test</div>
+</div>
+
+<h2>React-style and autosave fields</h2>
+<form id="rx" onsubmit="return false" style="font-family:system-ui">
+  <label>React name <input id="react-name"></label>
+  <label>Autosave note <input id="autosave"></label>
+  <div style="font-size:12px">React state <code id="react-state"></code> · saves <code id="saves">0</code></div>
+</form>
+<script>
+  (() => {
+    const el = document.getElementById("react-name");
+    const proto = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+    let tracked = "";
+    let state = "";
+    // Like React's value tracker: assigning el.value records it, and an input event carrying that same value is ignored.
+    Object.defineProperty(el, "value", { configurable: true, get() { return proto.get.call(this); }, set(v) { tracked = String(v); proto.set.call(this, v); } });
+    const render = () => { el.value = state; document.getElementById("react-state").textContent = JSON.stringify(state); };
+    el.addEventListener("input", () => { const v = proto.get.call(el); if (v === tracked) return; state = v; render(); });
+    el.addEventListener("blur", render);
+    render();
+    window.__reactState = () => state;
+    window.__saves = [];
+    document.getElementById("autosave").addEventListener("input", (e) => {
+      window.__saves.push(e.target.value);
+      console.log("save", JSON.stringify(e.target.value));
+      document.getElementById("saves").textContent = window.__saves.length;
+    });
+  })();
+</script>
+
+<section id="dark" style="margin-top:24px; background:#15171c; color:#e6e6e6; padding:16px; border-radius:8px; font-family:system-ui">
+  <h2 style="margin-top:0">Dark section</h2>
+  <p>Account settings on a dark page.</p>
+  <form onsubmit="return false" style="border-color:#333; display:grid; gap:10px">
+    <label>Nickname <input id="nick" value="Ada" style="background:#22252b; color:#eee; border:1px solid #444"></label>
+    <label>Dark email <input id="demail" type="email" style="background:#22252b; color:#eee; border:1px solid #444"></label>
+  </form>
+</section>
+
+<h2>Typo</h2>
+<p id="typo">You will recieve an email when the export is ready.</p>
+<button id="save" data-testid="save-settings" type="button" style="font:600 14px system-ui; padding:8px 16px; border:0; border-radius:8px; background:#16233F; color:#fff">Save settings</button>
+
+<h2>Long text</h2>
+<p id="long">Glance subscription terms. The plan renews every month on the day you first subscribed, and the price shown at checkout already includes VAT for buyers in the EU. You can cancel at any time from the billing page, and the cancellation takes effect at the end of the current period, so no partial refunds are given for unused days. Seats can be added mid-cycle and are charged pro rata; removing seats only lowers the next invoice. Usage above the included quota is billed at 0.02 EUR per request and invoiced together with the next renewal. Data is kept for thirty days after cancellation and then deleted for good, including backups. Price changes are announced by email at least thirty days ahead, and you may cancel before they apply. Disputes go to the courts of Prague.</p>
+
+<button id="arm" type="button" style="position:fixed; left:12px; bottom:12px; font:12px system-ui">glance-arm</button>
+
+<script>
+  // One fake port per connect, like Chrome. The question decides the canned reply: fill/test data -> glance-fill,
+  // "slow" streams slowly (to try Stop), "error" sends an error then disconnects, "drop" just disconnects.
+  window.__asks = [];
+  window.__disconnects = 0;
+  const SAMPLE = {
+    "Full name": "Ada Test", Email: "ada@example.test", Plan: "pro", "Send me news": true, "Message Body": "Hello from Glance.",
+    "Dark mode": true, Company: "Example Co", "React name": "Ada React", "Autosave note": "Saved by Glance", Nickname: "Ada", "Dark email": "dark@example.test",
+  };
+  let lastFields = [];
+  const fakeConnect = () => {
+    const msgL = [];
+    const discL = [];
+    const timers = [];
+    let dead = false;
+    const emit = (m) => !dead && msgL.forEach((cb) => cb(m));
+    const later = (ms, fn) => timers.push(setTimeout(fn, ms));
+    const drop = () => { dead = true; timers.forEach(clearTimeout); discL.forEach((cb) => cb()); };
+    const stream = (text, step = 40) => {
+      const parts = text.match(/[\s\S]{1,12}/g);
+      parts.forEach((p, i) => later(step * (i + 1), () => emit({ type: "delta", text: p })));
+      later(step * (parts.length + 2), () => emit({ type: "done", ok: true, text }));
+    };
+    return {
+      onMessage: { addListener: (cb) => msgL.push(cb) },
+      onDisconnect: { addListener: (cb) => discL.push(cb) },
+      disconnect: () => { dead = true; timers.forEach(clearTimeout); window.__disconnects++; },
+      postMessage: (m) => {
+        if (dead) throw new Error("Attempting to use a disconnected port object");
+        if (m.type === "warm") return later(30, () => emit({ type: "hello" }));
+        window.__asks.push(m);
+        window.__lastAsk = m;
+        const found = [...m.text.matchAll(/^- (f\d+): .*?"([^"]+)"/gm)];
+        if (found.length) lastFields = found;
+        const q = /My question: ([\s\S]*)$/.exec(m.text)?.[1] ?? m.text.split("\n\nFields now:")[0];
+        emit({ type: "ready", model: "claude-sonnet-5-5", auth: "none" });
+        if (/\berror\b/i.test(q)) return later(100, () => { emit({ type: "error", message: "Claude stopped: fake error" }); drop(); });
+        if (/\bdrop\b/i.test(q)) return later(100, drop);
+        if (/fill|test data/i.test(q)) {
+          const fields = lastFields.map(([, id, label]) => ({ id, value: SAMPLE[label] ?? "sample" }));
+          return stream("Filling with sample values.\n\n```glance-fill\n" + JSON.stringify({ fields }) + "\n```");
+        }
+        stream("This is a **pricing table** with two plans.\n\n```\n| Plan | Price | Seats |\n|---|---|---|\n| Free | 0 EUR | 1 |\n| Pro | 12 EUR | 5 |\n```\nPro costs `12 EUR` for 5 seats.", /\bslow\b/i.test(q) ? 400 : 40);
+      },
+    };
+  };
+  // A fake screenshot: grey blocks where the real fields are, so the red marks can be checked for alignment.
+  const fakeCapture = async () => {
+    const dpr = devicePixelRatio;
+    const c = document.createElement("canvas");
+    c.width = innerWidth * dpr;
+    c.height = innerHeight * dpr;
+    const g = c.getContext("2d");
+    g.fillStyle = "#fafafa";
+    g.fillRect(0, 0, c.width, c.height);
+    g.fillStyle = "#c9ccd6";
+    const els = [...document.querySelectorAll("input, select, textarea, [contenteditable], [role], button, h1, h2, table")];
+    for (const sr of [...document.querySelectorAll("*")].map((e) => e.shadowRoot).filter(Boolean)) els.push(...sr.querySelectorAll("input"));
+    for (const el of els) {
+      const b = el.getBoundingClientRect();
+      g.fillRect(b.x * dpr, b.y * dpr, b.width * dpr, b.height * dpr);
+    }
+    return c.toDataURL("image/png");
+  };
+  const handlers = [];
+  // ?demo=1 answers the session picker with made-up sessions, for screenshots that must not show real ones.
+  const demo = new URLSearchParams(location.search).has("demo");
+  const DEMO_SESSIONS = [
+    ["Make Export CSV a real button", "plover-app", 3, true],
+    ["Glance panel redesign", "glance", 70],
+    ["Q1 pricing page copy", "marketing-site (pricing)", 300],
+    ["Onboarding email sequence for trial users who never finished setup", "growth-tools", 2900],
+    ["Invoice PDF layout", "plover-app (pdf export)", 4400],
+    ["", "dotfiles", 5800],
+    ["Weekly metrics notebook", "analytics", 8000],
+    ["Fix flaky checkout test", "shop-api", 9000],
+  ];
+  const demoNative = async (msg) => {
+    await new Promise((r) => setTimeout(r, 120));
+    if (msg.type === "projects") {
+      return { ok: true, projects: DEMO_SESSIONS.map(([title, name, min, port], i) => ({ title, name, path: `C:\\code\\demo-${i}`, time: Math.round(Date.now() / 1000 - min * 60), ...(port ? { port: true } : {}) })) };
+    }
+    if (msg.type === "send") return /fail/i.test(msg.comment) ? { ok: false, error: "The session folder is gone." } : { ok: true };
+    return { ok: false, error: "demo: unknown request" };
+  };
+  // ?project=<folder> pre-picks a project, since automation can't drive the select inside the closed panel.
+  const fakeStore = {};
+  const preset = new URLSearchParams(location.search).get("project");
+  if (preset) fakeStore["lastProject:" + location.origin] = preset;
+  Object.defineProperty(window, "chrome", {
+    configurable: true,
+    value: {
+      runtime: {
+        onMessage: { addListener: (f) => handlers.push(f) },
+        onConnect: { addListener: () => {} },
+        onInstalled: { addListener: () => {} },
+        sendMessage: (msg) => new Promise((res) => handlers[0](msg, { tab: { windowId: 1 } }, res)),
+        connect: fakeConnect,
+        // Reaches the real helper through dev/harness_server.py; plain http.server can't answer it.
+        sendNativeMessage: async (host, msg) => {
+          window.__lastNative = msg;
+          if (demo) return demoNative(msg);
+          const r = await fetch("/native", { method: "POST", headers: { "X-Glance-Harness": "1" }, body: JSON.stringify(msg) });
+          if (!r.ok) throw new Error("Specified native messaging host not found.");
+          return r.json();
+        },
+      },
+      // background.js also registers these at load; without them it stops before its capture listener.
+      action: { onClicked: { addListener: () => {} } },
+      commands: { onCommand: { addListener: () => {} } },
+      storage: { local: { get: async (k) => ({ [k]: fakeStore[k] }), set: async (o) => void Object.assign(fakeStore, o) } },
+      tabs: { captureVisibleTab: fakeCapture },
+      // Here the page is the main world already, so the probe runs in place.
+      scripting: { executeScript: async ({ func, args }) => [{ result: func(...args) }] },
+    },
+  });
+</script>
+<script>
+  // The panel's shadow root is closed; keep a handle to it so scripted checks can read the panel.
+  const attach = Element.prototype.attachShadow;
+  Element.prototype.attachShadow = function (init) {
+    const r = attach.call(this, init);
+    if (this.tagName === "GLANCE-ROOT") window.__glanceRoot = r;
+    return r;
+  };
+</script>
+<script>
+  // Cache-busted so an edited extension file is always the one under test.
+  for (const f of ["code", "background", "scan", "content"]) document.write(`<script src="../extension/${f}.js?v=${Date.now()}"><\/script>`);
+</script>
+<script>
+  // What background.js sends from the toolbar button and the shortcut. handlers[0] is background.js itself.
+  window.__arm = () => new Promise((res) => handlers.slice(1).forEach((f) => f({ type: "glance-arm" }, {}, res)));
+  document.getElementById("arm").onclick = () => window.__arm().then((r) => (window.__armReply = r));
+  // Right-drags over an element (or a {x, y, w, h} viewport rect) the way a mouse would, for scripted checks.
+  // Select mode on the armed layer: __pick("#sel") clicks the element's center, __pick(sel, true) left-drags around it.
+  window.__layer = () => window.__glanceRoot?.querySelector(".armed");
+  window.__pick = async (sel, dragIt = false, pad = 6) => {
+    if (!window.__layer()) await window.__arm();
+    const b = document.querySelector(sel).getBoundingClientRect();
+    const cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+    const fire = (type, x, y, buttons) => window.__layer().dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, button: 0, buttons, view: window }));
+    fire("mousemove", cx, cy, 0);
+    await new Promise((r) => setTimeout(r, 200));
+    const tag = window.__glanceRoot.querySelector(".tag")?.textContent;
+    if (dragIt) {
+      fire("mousedown", b.left - pad, b.top - pad, 1);
+      fire("mousemove", cx, cy, 1);
+      fire("mousemove", b.right + pad, b.bottom + pad, 1);
+      fire("mouseup", b.right + pad, b.bottom + pad, 0);
+    } else {
+      fire("mousedown", cx, cy, 1);
+      fire("mouseup", cx, cy, 0);
+    }
+    return tag;
+  };
+  // Alt + right-click at an element's center, the way Chrome on Windows sends it: mousedown, mouseup, contextmenu.
+  window.__altPick = (sel) => {
+    const b = document.querySelector(sel).getBoundingClientRect();
+    const x = b.left + b.width / 2, y = b.top + b.height / 2;
+    const el = document.elementFromPoint(x, y);
+    const o = { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, button: 2, altKey: true, view: window };
+    el.dispatchEvent(new MouseEvent("mousemove", { ...o, button: 0 }));
+    el.dispatchEvent(new MouseEvent("mousedown", { ...o, buttons: 2 }));
+    el.dispatchEvent(new MouseEvent("mouseup", o));
+    return el.dispatchEvent(new MouseEvent("contextmenu", o));
+  };
+  // Highlights text inside an element, like a user selecting a word before picking.
+  window.__highlight = (sel, word) => {
+    const el = document.querySelector(sel);
+    const node = [...el.childNodes].find((n) => n.nodeType === 3 && n.nodeValue.includes(word));
+    const i = node.nodeValue.indexOf(word);
+    const range = document.createRange();
+    range.setStart(node, i);
+    range.setEnd(node, i + word.length);
+    getSelection().removeAllRanges();
+    getSelection().addRange(range);
+  };
+  window.__drag = (target, pad = 6) => {
+    const b = typeof target === "string" ? document.querySelector(target).getBoundingClientRect() : { left: target.x, top: target.y, right: target.x + target.w, bottom: target.y + target.h };
+    const x0 = b.left - pad, y0 = b.top - pad, x1 = b.right + pad, y1 = b.bottom + pad;
+    const at = (x, y) => document.elementFromPoint(Math.max(0, x), Math.max(0, y)) || document.body;
+    const fire = (type, x, y, buttons) => at(x, y).dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, button: 2, buttons, view: window }));
+    fire("mousedown", x0, y0, 2);
+    fire("mousemove", (x0 + x1) / 2, (y0 + y1) / 2, 2);
+    fire("mousemove", x1, y1, 2);
+    fire("mouseup", x1, y1, 0);
+  };
+</script>
+</body>
+</html>
