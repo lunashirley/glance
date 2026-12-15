@@ -4,17 +4,26 @@
 
   const DRAG_START_PX = 8;
   const MIN_BOX_PX = 12;
-  // About 60 characters per line at 13 px; a side card, never a window. Height follows the content up to the cap.
-  const panelW = () => Math.min(Math.max(360, Math.min(460, Math.round(innerWidth * 0.3))), innerWidth - 16);
-  const panelH = () => Math.min(Math.max(420, Math.min(640, Math.round(innerHeight * 0.7))), innerHeight - 16);
+  // About 60 characters per line at 13 px; a side card, never a window. Height follows the content up to the cap,
+  // unless the user dragged an edge: then that size sticks, on every page.
+  const MIN_PANEL_W = 300;
+  const MIN_PANEL_H = 240;
+  let userSize = null;
+  try {
+    chrome.storage.local.get("panelSize").then((v) => (userSize = v?.panelSize || null), () => {});
+  } catch {}
+  const panelW = () => Math.min(userSize ? Math.max(MIN_PANEL_W, userSize.w) : Math.max(360, Math.min(460, Math.round(innerWidth * 0.3))), innerWidth - 16);
+  const panelH = () => Math.min(userSize ? Math.max(MIN_PANEL_H, userSize.h) : Math.max(420, Math.min(640, Math.round(innerHeight * 0.7))), innerHeight - 16);
   const GAP = 12;
   const MIN_SIDE_H = 220;
   const CAPTURE_WAIT_MS = 1500;
   const LONG_TEXT = 600;
   const DARK_LUMINANCE = 0.35;
   const GOLD = "#B0893C";
-  // "enter", "type", "write" and "put" are left out on purpose: "what should I enter here?" is a question.
   const FILL_RE = /\bfill|complete (the|this) form|vypl[nň]|入力/i;
+  // Other verbs count only as a command: "what should I enter here?" is a question.
+  const FILL_CMD_RE = /^\s*(please\s+|pls\s+|prosím\s+)?(enter|type|write|put|add|set|insert|answer|select|choose|tick|change|replace|napiš|zadej|vlož|dopl[nň]|změ[nň]|vyber|zaškrtni)\b/i;
+  const askedToFill = (q) => FILL_RE.test(q) || (FILL_CMD_RE.test(q) && !q.trim().endsWith("?"));
   const PROMPTS = {
     explain: "Summarize what this is in one line, then list only things I could miss (costs, limits, deadlines, catches). Skip the obvious.",
     fill: "Fill in the fields in this selection.",
@@ -43,6 +52,14 @@
       --accent: ${GOLD}; --accent-fg: #17181B; --ok: #8FD0A4;
       --err-fg: #F2B8B5; --err-bg: #3A2224; --ok-fg: #B9E0C3; --ok-bg: #1F3326;
       box-shadow: 0 0 0 1px rgba(255,255,255,.09), 0 16px 40px rgba(0,0,0,.5); }
+    .rz { position: absolute; z-index: 5; }
+    .rz.n, .rz.s { left: 12px; right: 12px; height: 6px; cursor: ns-resize; }
+    .rz.e, .rz.w { top: 12px; bottom: 12px; width: 6px; cursor: ew-resize; }
+    .rz.n { top: 0; } .rz.s { bottom: 0; } .rz.e { right: 0; } .rz.w { left: 0; }
+    .rz.nw, .rz.ne, .rz.sw, .rz.se { width: 12px; height: 12px; }
+    .rz.nw { top: 0; left: 0; cursor: nwse-resize; } .rz.se { bottom: 0; right: 0; cursor: nwse-resize; }
+    .rz.ne { top: 0; right: 0; cursor: nesw-resize; } .rz.sw { bottom: 0; left: 0; cursor: nesw-resize; }
+    .panel.resizing, .panel.resizing * { user-select: none; }
     :focus-visible { outline: 2px solid ${GOLD}; outline-offset: 2px; }
     textarea:focus-visible { outline: none; }
     button { font: inherit; color: inherit; }
@@ -489,6 +506,7 @@
     const closeBtn = header.appendChild(iconButton(ICONS.close, "Close chat"));
     bridgeBtn.setAttribute("aria-pressed", "false");
     makeDraggable(el, header);
+    makeResizable(el, () => p.ctx && place(currentRect(p.ctx)));
 
     const cx = el.appendChild(h("div", "cx"));
     const thumb = cx.appendChild(h("button", "thumb"));
@@ -657,7 +675,7 @@
       chip("Explain", PROMPTS.explain);
       p.fillChips = p.ctx.fields.some((f) => f.info.fill);
       if (p.fillChips) {
-        chip("Fill in", PROMPTS.fill, true);
+        chip("Fill in", PROMPTS.fill, "chip");
       }
       if (s.hasTable) chip("Copy as table", PROMPTS.table);
       if (s.text.length > LONG_TEXT) chip("Summarize", PROMPTS.summarize);
@@ -697,6 +715,7 @@
         s.bottom = "16px";
         s.maxHeight = Math.min(H, innerHeight - 32) + "px";
       }
+      s.height = userSize ? s.maxHeight : "";
       el.dataset.side = side || "dock";
     }
 
@@ -794,7 +813,8 @@
     }
 
     // ---------- asking ----------
-    async function ask(question, fill = FILL_RE.test(question)) {
+    // fill: "typed" (the user's own request, may replace values), "chip" (generic, asks before replacing) or false.
+    async function ask(question, fill = askedToFill(question) && "typed") {
       if (p.busy || !question.trim()) return;
       if (!p.port && !connect()) return;
       p.lastAsk = { question, fill };
@@ -943,7 +963,7 @@
         return wrap;
       }
       const conflict = todo.some((t) => t.old != null);
-      if (turn.fill && !conflict) {
+      if (turn.fill === "typed" || (turn.fill && !conflict)) {
         applyFill(wrap, todo, skipped);
         return wrap;
       }
@@ -979,7 +999,7 @@
         if (t.f.info.editor) snap.after = fel.innerHTML;
         fel.style.outline = `2px solid ${GOLD}`;
         fel.style.outlineOffset = "1px";
-        done.push({ f: t.f, snap, outline, value: t.value });
+        done.push({ f: t.f, snap, outline, value: t.value, old: t.old });
       }
       const head = wrap.appendChild(h("div", "head"));
       if (done.length) head.appendChild(h("span", "tick")).appendChild(svgEl(ICONS.check));
@@ -987,6 +1007,7 @@
       for (const d of done) {
         const line = wrap.appendChild(h("div", "line"));
         line.append(h("span", null, d.f.label), h("b", null, readBack(d.f, d.value)));
+        if (d.old != null) line.append(h("i", null, `(was ${clip(d.old, 30)})`));
       }
       if (skipped.length) wrap.appendChild(h("div", "note", `Skipped: ${skipped.join(", ")}.`));
       if (!done.length) return;
@@ -1583,6 +1604,55 @@
       window.addEventListener("mouseup", up, true);
       e.preventDefault();
     });
+  }
+
+  // Edges and corners resize; double-click one to go back to the automatic size.
+  function makeResizable(el, onReset) {
+    for (const dir of ["n", "s", "e", "w", "nw", "ne", "sw", "se"]) {
+      const grip = el.appendChild(h("div", "rz " + dir));
+      grip.setAttribute("aria-hidden", "true");
+      grip.addEventListener("dblclick", () => {
+        userSize = null;
+        try { chrome.storage.local.remove("panelSize"); } catch {}
+        onReset();
+      });
+      grip.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        grip.setPointerCapture(e.pointerId);
+        const r = el.getBoundingClientRect();
+        const s = el.style;
+        Object.assign(s, { right: "", bottom: "", maxHeight: "none", left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" });
+        el.classList.add("resizing");
+        const move = (ev) => {
+          const dx = ev.clientX - e.clientX;
+          const dy = ev.clientY - e.clientY;
+          let { left, top, width, height } = r;
+          if (dir.includes("e")) width = clamp(r.width + dx, MIN_PANEL_W, innerWidth - r.left);
+          if (dir.includes("s")) height = clamp(r.height + dy, MIN_PANEL_H, innerHeight - r.top);
+          if (dir.includes("w")) {
+            width = clamp(r.width - dx, MIN_PANEL_W, r.right);
+            left = r.right - width;
+          }
+          if (dir.includes("n")) {
+            height = clamp(r.height - dy, MIN_PANEL_H, r.bottom);
+            top = r.bottom - height;
+          }
+          Object.assign(s, { left: left + "px", top: top + "px", width: width + "px", height: height + "px" });
+        };
+        const up = () => {
+          grip.removeEventListener("pointermove", move);
+          grip.removeEventListener("pointerup", up);
+          grip.removeEventListener("pointercancel", up);
+          el.classList.remove("resizing");
+          userSize = { w: Math.round(el.offsetWidth), h: Math.round(el.offsetHeight) };
+          try { chrome.storage.local.set({ panelSize: userSize }); } catch {}
+        };
+        grip.addEventListener("pointermove", move);
+        grip.addEventListener("pointerup", up);
+        grip.addEventListener("pointercancel", up);
+      });
+    }
   }
 
   // ---------- rendering ----------

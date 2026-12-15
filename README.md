@@ -68,7 +68,7 @@ Ask anything, or press **Explain** for a one-line summary plus the things that a
 
 ### Fills in web forms, with Undo
 
-Say what should go where, in your own words, or ask for test data. Glance types them in at once and lists what it wrote. **Undo** puts everything back. It never clicks buttons or submits, and it asks before replacing anything you already typed.
+Say what should go where, in your own words, or ask for test data. Glance types them in at once and lists what it wrote. **Undo** puts everything back. It never clicks buttons or submits. The Fill in button asks before replacing anything you already typed; when you say what to put where yourself, it just does it.
 
 ![A client form filled in by Glance from one typed sentence, with a Filled 6 fields card listing the values and an Undo button](docs/media/fill.png)
 
@@ -160,7 +160,7 @@ Notes you already sent stay in each project's `.glance` folder.
 - **Or use the toolbar:** click the Glance button or press **Alt+Shift+G**, and the cursor becomes a crosshair; drag with the left button. **Esc** cancels.
 - **Pick one element:** hold **Alt** (Option on a Mac) and the element under the pointer gets an outline and a label in plain words ("Plan dropdown", "Save settings button"); **Alt + right-click** selects exactly that element. A plain right-click still opens the normal menu. In select mode (toolbar or Alt+Shift+G), hovering outlines elements and a plain click picks one.
 - **Highlight text first** to point at exact words, for example a typo: select the text, then pick the element or drag over the area around it. The panel says "Quoting ..." and Glance passes the text to Claude exactly.
-- **The panel** opens at once beside the area, never on top of it. The thumbnail at the top is what Claude sees, next to the nearest heading and the number of fields; click it to enlarge. Fields get red labels (f1, f2...) so you and Claude can refer to them.
+- **The panel** opens at once beside the area, never on top of it. The thumbnail at the top is what Claude sees, next to the nearest heading and the number of fields; click it to enlarge. Fields get red labels (f1, f2...) so you and Claude can refer to them. Drag the header to move the panel and any edge or corner to resize it; Glance keeps that size on every page until you double-click an edge.
 - **Buttons follow what you selected:** **Explain** always, **Fill in** when there are fields, **Copy as table** for a table, **Summarize** for long text. The header has buttons to copy the text in the area, send a note to Claude Code, and close.
 - **Ask anything else**, for example "make this a markdown table" or "what's the catch?". **Copy reply** copies an answer, and code in replies has its own **Copy** button.
 - **Keep going:** drag a new area while the panel is open to continue the same chat about it. Only **×** closes the panel and ends the chat.
@@ -168,9 +168,9 @@ Notes you already sent stay in each project's `.glance` folder.
 
 ### Filling forms
 
-- When you ask for it (the Fill in button, or typing "fill", "complete the form", "vyplň" or "入力"), Glance types the values in at once and shows a "Filled N fields" card listing what it wrote, with **Undo**.
+- When you ask for it (the Fill in button, typing "fill", "complete the form", "vyplň" or "入力", or a command such as "put my name in", "enter 42" or "napiš ..."), Glance types the values in at once and shows a "Filled N fields" card listing what it wrote, with **Undo**.
 - Undo works until the next fill or until you close the panel. Filled fields keep a gold outline until then.
-- If a value would replace text already in a field, or change a checkbox or dropdown you set, you get an **Apply** card to check first.
+- A typed request replaces what's there too, and the card shows the old value next to the new one. The Fill in button instead shows an **Apply** card first if a value would replace text in a field or change a checkbox or dropdown you set. A question ("what should I enter here?") also gets the card.
 - Glance never clicks buttons, presses Enter or submits. Password, file and payment card fields are left out of what it reads and are never filled.
 - It fills text fields, text areas, dropdowns, checkboxes, rich text editors (text goes in at the cursor and existing content stays), switches and toggles, and fields inside web components.
 - Custom dropdowns built from plain page elements are left to you; Claude tells you what to pick.
@@ -193,7 +193,7 @@ Each note goes into `<project>/.glance/inbox/`: a markdown file, a screenshot of
 - **Your own Claude plan.** Glance talks to Claude only through Claude Code on your computer, signed in with your account. There is no Glance server, no Glance account and no analytics. What you send reaches Anthropic the same way your Claude Code chats do, under your Claude account's terms, and counts against the same plan limits.
 - **Only when you ask.** Glance reads a page only when you drag over it. With your first question it sends Claude the area you selected (its text, fields and a screenshot), a smaller screenshot of the whole visible page for context, and the page's title, address and main headings.
 - **The chat has no tools.** The Claude behind the panel runs with no tools, no plugins and no access to your files. A web page can influence what a reply says, and the values of a fill you asked for, which you can check and Undo. Nothing more.
-- **It acts only when you ask.** Values go into a page only when you asked for a fill, and anything that would replace your own input waits for **Apply**. Glance never clicks or submits, and leaves password, file and payment card fields out of what it reads. Anything visible on screen can still show in the screenshots, so select around what you'd rather not share. Notes go to Claude Code only when you press **Send**.
+- **It acts only when you ask.** Values go into a page only when you asked for a fill, and the Fill in button's values that would replace your own input wait for **Apply**. Glance never clicks or submits, and leaves password, file and payment card fields out of what it reads. Anything visible on screen can still show in the screenshots, so select around what you'd rather not share. Notes go to Claude Code only when you press **Send**.
 - **Send to session is off by default.** Turn it on in the setup page, which shows the exact change first. Only your comment is treated as an instruction; everything taken from the page is marked as data. It's meant for your own apps, because the receiving session can run tools.
 - **Component names come from the page itself.** To name components, Glance runs a small read-only script in the page (Chrome's `scripting` permission) that looks up the framework's development data for the element you selected and returns plain text. It changes nothing on the page, and its answer is treated as page data like everything else.
 
@@ -223,7 +223,7 @@ Glance sends nothing until you drag over an area and ask. Then it sends the area
 
 ### Can Glance submit forms or click buttons for me?
 
-No. It types values only when you ask for a fill, asks before replacing anything you typed, and never clicks, presses Enter or submits. You stay the one who sends the form.
+No. It types values only when you ask for a fill, replaces what you typed only when you told it what to put there, and never clicks, presses Enter or submits. You stay the one who sends the form.
 
 ### Does it work in Edge?
 

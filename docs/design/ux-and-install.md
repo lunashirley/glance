@@ -12,9 +12,10 @@ How Glance behaves on the page and how it installs, with the reasons behind each
 
 ### Filling without a confirmation step
 
-- **Applies at once** when a reply carries a `glance-fill` block and the user asked for a fill: the Fill in chip, or a typed request that matches `fill`, `complete the form`, Czech `vyplň`/`vyplnit` or Japanese `入力`.
-- `enter`, `type`, `write` and `put` don't count: "what should I enter here?" is a question, not a request.
-- **Falls back to the Apply card** when any value would overwrite non-empty text or change a checkbox the user already set. The card lists the values and is one click.
+- **Applies at once** when a reply carries a `glance-fill` block and the user asked for a fill: the Fill in chip, or a typed request that matches `fill`, `complete the form`, Czech `vyplň`/`vyplnit` or Japanese `入力`, or starts with a command verb (`enter`, `type`, `write`, `put`, `set`, `change`, Czech `napiš`, `zadej`, `doplň`...).
+- A command verb ending in `?` doesn't count: "enter my name?" is a question, not a request.
+- **A typed request may overwrite**: the user named what goes where, so asking again was friction. The Filled card shows `(was ...)` and Undo restores it.
+- **The chip falls back to the Apply card** when any value would overwrite non-empty text or change a checkbox the user already set, since "Fill in the fields" is generic and Claude's guess could replace the user's input. The card lists the values and is one click.
 - **Undo:**
   - each field is snapshotted first (value, or checked / aria-checked state);
   - a result row lists the values actually written and ends with Undo;
@@ -88,6 +89,6 @@ The toolbar button and Alt+Shift+G send `{type: "glance-arm"}` to the tab. In se
 - **Chrome Web Store.** It would remove the Developer mode step, but needs a developer account, a listing and review. Glance is distributed from GitHub instead.
 - Brave and Chromium registration.
 - A saved personal profile for one-click "fill with my details", since it would store personal data.
-- A resizable panel and "select a larger area".
+- "Select a larger area".
 - Fields inside embedded frames.
 - A compiled helper instead of Python.

@@ -139,7 +139,7 @@
         emit({ type: "ready", model: "claude-sonnet-5-5", auth: "none" });
         if (/\berror\b/i.test(q)) return later(100, () => { emit({ type: "error", message: "Claude stopped: fake error" }); drop(); });
         if (/\bdrop\b/i.test(q)) return later(100, drop);
-        if (/fill|test data/i.test(q)) {
+        if (/fill|test data|^\s*(put|enter|write)\b/i.test(q)) {
           const fields = lastFields.map(([, id, label]) => ({ id, value: SAMPLE[label] ?? "sample" }));
           return stream("Filling with sample values.\n\n```glance-fill\n" + JSON.stringify({ fields }) + "\n```");
         }
@@ -211,7 +211,7 @@
       // background.js also registers these at load; without them it stops before its capture listener.
       action: { onClicked: { addListener: () => {} } },
       commands: { onCommand: { addListener: () => {} } },
-      storage: { local: { get: async (k) => ({ [k]: fakeStore[k] }), set: async (o) => void Object.assign(fakeStore, o) } },
+      storage: { local: { get: async (k) => ({ [k]: fakeStore[k] }), set: async (o) => void Object.assign(fakeStore, o), remove: async (k) => void delete fakeStore[k] } },
       tabs: { captureVisibleTab: fakeCapture },
       // Here the page is the main world already, so the probe runs in place.
       scripting: { executeScript: async ({ func, args }) => [{ result: func(...args) }] },
