@@ -60,10 +60,10 @@
 
   function fieldName(el) {
     let own = "";
+    // Read in place: a cloned label re-parses any icon inside it, and a page's malformed SVG then logs as our error.
     if (el.labels?.[0]) {
-      const clone = el.labels[0].cloneNode(true);
-      clone.querySelectorAll("input, select, textarea").forEach((c) => c.remove());
-      own = clone.textContent;
+      const w = document.createTreeWalker(el.labels[0], NodeFilter.SHOW_TEXT);
+      for (let n; (n = w.nextNode()); ) if (!n.parentElement?.closest("input, select, textarea")) own += n.data;
     }
     return clip(
       squash(
@@ -268,22 +268,34 @@
     return el;
   }
 
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const SVG_SAFE_ATTR = /^(id|class|role|aria-[\w-]+|data-[\w-]+)$/i;
+
+  // Built by hand in an inert document rather than cloned: cloning re-parses SVG geometry, and a page's own malformed
+  // path then logs as a Glance error; the inert document also keeps shortened src values from fetching anything.
+  // SVG keeps only its shell (icon geometry means nothing in a note).
+  function inertCopy(node, doc) {
+    const svg = node.namespaceURI === SVG_NS;
+    const out = doc.createElementNS(node.namespaceURI || "http://www.w3.org/1999/xhtml", node.localName);
+    for (const a of node.attributes) {
+      if (/^on/i.test(a.name) || (svg && !SVG_SAFE_ATTR.test(a.name))) continue;
+      try {
+        out.setAttribute(a.name, a.value.length > 200 ? a.value.slice(0, 60) + "..." : a.value);
+      } catch {} // Names the HTML parser accepts but setAttribute rejects, like Vue's @click.
+    }
+    if (svg) return out;
+    for (const c of node.childNodes) {
+      if (c.nodeType === Node.TEXT_NODE) out.appendChild(doc.createTextNode(c.data));
+      else if (c.nodeType === Node.ELEMENT_NODE && !c.matches(DROP_TAGS)) out.appendChild(inertCopy(c, doc));
+    }
+    return out;
+  }
+
   // The chosen element (or the one under the box center), for a coding session to find it in source.
   function centerElement(r, target, exclude) {
     const el = target || elementAt(r.x + r.w / 2, r.y + r.h / 2, exclude);
     if (!el || el === document.documentElement || el === document.body) return null;
-    // An inert document, so shortened src/srcset values never fire requests.
-    const clone = document.implementation.createHTMLDocument("").importNode(el, true);
-    clone.querySelectorAll(DROP_TAGS).forEach((c) => c.remove());
-    for (const c of [clone, ...clone.querySelectorAll("*")]) {
-      for (const a of [...c.attributes]) {
-        if (/^on/i.test(a.name)) c.removeAttribute(a.name);
-        // A shortened SVG value (path d, points) fails to parse and Chrome logs it as an extension error.
-        else if (a.value.length > 200 && c.namespaceURI === "http://www.w3.org/2000/svg") c.removeAttribute(a.name);
-        else if (a.value.length > 200) c.setAttribute(a.name, a.value.slice(0, 60) + "...");
-      }
-    }
-    const html = clone.outerHTML.replace(/\n\s*\n/g, "\n");
+    const html = inertCopy(el, document.implementation.createHTMLDocument("")).outerHTML.replace(/\n\s*\n/g, "\n");
     return {
       el,
       name: plainName(el),
