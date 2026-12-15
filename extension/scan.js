@@ -272,11 +272,14 @@
   function centerElement(r, target, exclude) {
     const el = target || elementAt(r.x + r.w / 2, r.y + r.h / 2, exclude);
     if (!el || el === document.documentElement || el === document.body) return null;
-    const clone = el.cloneNode(true);
+    // An inert document, so shortened src/srcset values never fire requests.
+    const clone = document.implementation.createHTMLDocument("").importNode(el, true);
     clone.querySelectorAll(DROP_TAGS).forEach((c) => c.remove());
     for (const c of [clone, ...clone.querySelectorAll("*")]) {
       for (const a of [...c.attributes]) {
         if (/^on/i.test(a.name)) c.removeAttribute(a.name);
+        // A shortened SVG value (path d, points) fails to parse and Chrome logs it as an extension error.
+        else if (a.value.length > 200 && c.namespaceURI === "http://www.w3.org/2000/svg") c.removeAttribute(a.name);
         else if (a.value.length > 200) c.setAttribute(a.name, a.value.slice(0, 60) + "...");
       }
     }
