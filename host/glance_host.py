@@ -12,7 +12,7 @@ import tempfile
 import threading
 import time
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOG_PATH = os.path.join(HERE, "glance.log")
 CONFIG_PATH = os.path.join(HERE, "config.json")

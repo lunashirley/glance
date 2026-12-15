@@ -110,7 +110,7 @@ def handle(msg):
         return {
             "protocolVersion": params.get("protocolVersion") or PROTOCOL,
             "capabilities": {"tools": {}},
-            "serverInfo": {"name": "glance", "version": "0.1.0"},
+            "serverInfo": {"name": "glance", "version": "0.2.0"},
             "instructions": "Glance notes are feedback the user sent from Chrome about their app. " + UNTRUSTED,
         }
     if method == "tools/list":

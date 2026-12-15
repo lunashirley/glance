@@ -59,16 +59,13 @@ python tools/media/capture.py
 
 ## Publishing an update
 
-Glance stays at version 0.1.0 until the owner decides otherwise. To publish changes:
+Bump the version in `extension/manifest.json`, `VERSION` in `host/glance_host.py` and `serverInfo` in `host/glance_mcp.py` (all equal), merge to `main`, then (X.Y.Z is the new version):
 
 ```powershell
-git branch backup-$(Get-Date -Format yyyyMMdd-HHmm) main
-git checkout --orphan clean; git commit -m "Glance v0.1.0"; git branch -M clean main
-git push --force origin main
+git push origin main
 python tools/package.py
-Copy-Item dist\Glance-0.1.0.zip dist\Glance.zip
-gh release delete v0.1.0 --cleanup-tag --yes
-gh release create v0.1.0 dist\Glance.zip --title "Glance 0.1.0" --notes-file <notes>
+Copy-Item dist\Glance-X.Y.Z.zip dist\Glance.zip -Force
+gh release create vX.Y.Z dist\Glance.zip --target main --title "Glance X.Y.Z" --notes-file <notes>
 ```
 
 The asset must be named `Glance.zip`: the README's download link and the one-line installers point at `releases/latest/download/Glance.zip`.

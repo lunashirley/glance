@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Glance",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Drag over part of a page and ask Claude about it, on your own Claude subscription.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsMqUmcRJjGzPdnGUsxnHDuIp1//DZ24Vw1JQgs3/24GAus/E6yanrnJ3sUX/lA907Ts00Openraxxhhj0VOoHrLhi/8Y7DMcvUGw8aNfoZ8qPR2fibFVPt1CFUzL06PlOetgNv4MrRPGFZb4CMGlLq+43dKM7J0vWV+ckPaJrxTZdVUl2I3zshCYgCKSJ1AtWwjgPfknJhMdXjOnKLZbGMsQVklwOuIHLZkxGMAqaMsTsXqAFZtfSSL3on/Hfj8oB7BqlnzmnmuAmv+eiW1qNSueV7C+fqQ6pXGZ66LAFomuG0wGbz/ZAYOGn/xaXLgHKVLq3ewzddMHMHoY92sPbwIDAQAB",
   "icons": {
